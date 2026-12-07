@@ -1,0 +1,193 @@
+/* Live related-search / title preview under the header search input.
+ * All color, shape, spacing, type and motion values come from tokens.css. */
+
+/* Tether the absolutely positioned panel to the search field. */
+.nav-search {
+  position: relative;
+}
+
+.search-suggestions {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-2));
+  inset-inline-start: 0;
+  z-index: 65; /* above the sticky topbar (50), below dialogs/toasts (100+) */
+  box-sizing: border-box;
+  inline-size: min(100%, 30rem);
+  max-inline-size: calc(100vw - 2 * var(--space-3));
+  max-block-size: min(70dvh, 32rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  margin: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-popover);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.search-suggestions__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- groups ---------- */
+
+.search-suggestions__group + .search-suggestions__group {
+  margin-block-start: var(--space-2);
+  padding-block-start: var(--space-2);
+  border-block-start: 1px solid var(--border-subtle);
+}
+
+.search-suggestions__group-title {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.search-suggestions__options {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- options ---------- */
+
+.search-suggestions__option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--space-6);
+  padding: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  cursor: pointer;
+}
+
+.search-suggestions__option:hover,
+.search-suggestions__option.is-active {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.search-suggestions__thumb {
+  flex: 0 0 auto;
+  inline-size: var(--space-6);
+  block-size: var(--space-6);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  object-fit: cover;
+}
+
+.search-suggestions__thumb--empty {
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1;
+}
+
+.search-suggestions__body {
+  display: flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.search-suggestions__label {
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.search-suggestions__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1.3;
+}
+
+.search-suggestions__dot {
+  color: var(--text-secondary);
+}
+
+.search-suggestions__hint {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+.search-suggestions__status {
+  padding: var(--space-2);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+/* ---------- narrow viewport ---------- */
+
+@media (max-width: 30rem) {
+  .search-suggestions {
+    inline-size: min(100%, 22rem);
+    max-block-size: min(60dvh, 26rem);
+  }
+
+  .search-suggestions__hint {
+    display: none;
+  }
+}
+
+/* ---------- motion ---------- */
+
+@keyframes search-suggestions-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes search-suggestions-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.has-motion:not(.motion-paused) .search-suggestions:not([hidden]) {
+    animation: search-suggestions-in var(--motion-fast) var(--ease-out) both;
+  }
+}
+
+/* Reduced motion keeps only the opacity change. */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-paused) .search-suggestions:not([hidden]) {
+    animation: search-suggestions-fade var(--motion-fast) var(--ease-out) both;
+  }
+}
+
+html.motion-paused .search-suggestions {
+  animation: none;
+  opacity: 1;
+  translate: 0 0;
+}

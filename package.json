@@ -1,0 +1,20 @@
+{
+  "name": "anivexa-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Calm anime discovery and watch aggregator built on AniList and a local Anivexa API.",
+  "scripts": {
+    "start": "bash scripts/start.sh",
+    "proxy": "node server/proxy.js",
+    "api": "cd server/anivexa && PORT=4000 CACHE_ENABLED=false node server.js",
+    "test:health": "curl -fsS \"http://127.0.0.1:${PORT:-4001}/api/health\""
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "archiver": "^8.0.0",
+    "nodemailer": "^7.0.13"
+  }
+}

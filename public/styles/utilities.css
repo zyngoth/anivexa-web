@@ -1,0 +1,107 @@
+/* Small, composable helpers shared across views. */
+
+.muted {
+  color: var(--text-secondary);
+}
+
+/* Reserved for numbers, timestamps, episode counts and IDs — never UI copy. */
+.mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Short uppercase label used above dense metadata clusters. */
+.eyebrow {
+  color: var(--accent-primary);
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.text-accent {
+  color: var(--accent-primary);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.stack--tight { gap: var(--space-2); }
+.stack--wide { gap: var(--space-5); }
+
+.row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.row > :not(button, input, select, textarea, a, [role="button"], label) {
+  min-inline-size: 0;
+}
+
+.row--tight { gap: var(--space-2); }
+.row--wide { gap: var(--space-5); }
+.row--between { justify-content: space-between; }
+.row--nowrap { flex-wrap: nowrap; }
+
+/* Hides visually while keeping text in the accessibility tree. Focusable
+ * content (e.g. a skip link) opts out while focused or active. */
+.sr-only:where(:not(:focus-within, :active)),
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  inline-size: 1px !important;
+  block-size: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 200;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  min-block-size: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--accent-primary);
+  border-radius: var(--radius-pill);
+  background: var(--accent-primary);
+  box-shadow: var(--shadow-popover);
+  color: var(--on-accent);
+  font-weight: 750;
+  text-decoration: none;
+  translate: 0 -200%;
+}
+
+.skip-link:focus-visible {
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.has-motion:not(.motion-paused) .skip-link {
+    transition: translate var(--motion-fast) var(--ease-out);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip-link {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .skip-link {
+    border-color: Highlight;
+  }
+}

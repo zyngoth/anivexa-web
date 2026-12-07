@@ -1,0 +1,237 @@
+/* Persistent mini player. The host is mounted by main.js outside <main>, so
+ * it survives every route teardown. Only two surfaces are used: --bg-surface
+ * for the shell and --bg-elevated for its control bar. */
+
+.mini-player {
+  position: fixed;
+  z-index: 80; /* above bottom tabs (60), below toasts (100) */
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  display: grid;
+  grid-template-rows: auto 2px auto;
+  inline-size: min(360px, calc(100vw - 24px));
+  max-block-size: min(340px, calc(100vh - var(--topbar-height) - 24px));
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg, 18px);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-popover);
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+@supports (block-size: 100dvh) {
+  .mini-player {
+    max-block-size: min(340px, calc(100dvh - var(--topbar-height) - 24px));
+  }
+}
+
+.mini-player[hidden] {
+  display: none;
+}
+
+.mini-player__frame {
+  min-block-size: 0;
+  overflow: hidden;
+  background: var(--bg-canvas);
+}
+
+/* The real player is reparented here, not cloned. Strip its large shell
+ * chrome while keeping the video, overlays and subtitle canvas untouched. */
+.mini-player__frame .watch-player {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.mini-player__frame .watch-player__frame {
+  aspect-ratio: 16 / 9;
+}
+
+.mini-player__frame .watch-player__controls {
+  display: none;
+}
+
+.mini-player__frame .watch-player__loading,
+.mini-player__frame .watch-player__ended,
+.mini-player__frame .watch-player__failed {
+  gap: var(--space-1, 4px);
+  padding: var(--space-2, 8px);
+}
+
+.mini-player__frame .watch-player__ended-title,
+.mini-player__frame .watch-player__failed strong {
+  font-size: 0.9rem;
+}
+
+/* The shell's own controls are the mini player's touch targets; the embedded
+ * overlay stays informational so it cannot clip inside the compact frame. */
+.mini-player__frame .watch-player__ended-actions {
+  display: none;
+}
+
+.mini-player__frame .watch-player__failed-actions {
+  gap: var(--space-1, 4px);
+}
+
+.mini-player__progress {
+  block-size: 2px;
+  background: var(--progress-track);
+}
+
+.mini-player__progress > span {
+  display: block;
+  inline-size: var(--mini-progress, 0%);
+  block-size: 100%;
+  border-radius: var(--radius-pill, 999px);
+  background: var(--accent-primary);
+}
+
+.mini-player__bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  padding: var(--space-2, 8px);
+  border-block-start: 1px solid var(--border-subtle);
+  background: var(--bg-elevated);
+}
+
+.mini-player__drag {
+  display: grid;
+  place-items: center;
+  inline-size: var(--touch-target, 44px);
+  block-size: var(--touch-target, 44px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm, 8px);
+  color: var(--text-secondary);
+  background: transparent;
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.mini-player__drag:active {
+  cursor: grabbing;
+}
+
+.mini-player__drag:hover {
+  color: var(--accent-primary);
+  background: var(--accent-soft);
+}
+
+.mini-player__meta {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+.mini-player__title {
+  overflow: hidden;
+  font-size: 0.8rem;
+  font-weight: 750;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-player__episode {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1, 4px);
+  min-inline-size: 0;
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+}
+
+.mini-player__episode .mono {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.mini-player__episode-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-player__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1, 4px);
+  min-inline-size: 0;
+}
+
+.mini-player :is(.mini-player__play, .mini-player__close) {
+  display: grid;
+  place-items: center;
+  inline-size: var(--touch-target, 44px);
+  block-size: var(--touch-target, 44px);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm, 8px);
+  color: var(--text-primary);
+  background: transparent;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.mini-player__back {
+  min-block-size: var(--touch-target, 44px);
+  padding: 0 var(--space-2, 8px);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm, 8px);
+  color: var(--text-primary);
+  background: var(--bg-elevated);
+  font: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.mini-player :is(.mini-player__play, .mini-player__close, .mini-player__back):hover {
+  border-color: var(--accent-line);
+  color: var(--accent-tint-fg, var(--accent-primary));
+  background: var(--accent-soft);
+}
+
+/* Keyboard focus only; pointer focus must not paint a permanent ring. */
+.mini-player :is(button):focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 420px) {
+  .mini-player__actions {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+}
+
+@keyframes mini-player-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.has-motion:not(.motion-paused) .mini-player.is-active {
+    animation: mini-player-in var(--motion-fast, 160ms) var(--ease-out) backwards;
+  }
+}
+
+html.motion-paused .mini-player {
+  animation: none !important;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mini-player,
+  .mini-player__progress > span {
+    animation: none !important;
+    transition: none;
+  }
+}

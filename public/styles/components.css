@@ -1,0 +1,724 @@
+/* Shared interactive components, status indicators, and feedback surfaces. */
+
+/* ---------- buttons ---------- */
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  isolation: isolate;
+  overflow: hidden;
+  min-block-size: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+}
+
+/* Diagonal light sweep. Buttons opt in globally; other surfaces can add
+ * .av-sheen. The sweep lives behind the label and never catches pointer events. */
+.av-sheen,
+.btn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Buttons use ::after; standalone .av-sheen surfaces use ::before so they do
+ * not collide with the scrims and overlays views already put on ::after. */
+.av-sheen::before,
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: -60% -45%;
+  z-index: -1;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    color-mix(in srgb, var(--text-primary) 16%, transparent) 50%,
+    transparent 62%
+  );
+  opacity: 0;
+  translate: -60% 0;
+  rotate: 8deg;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.has-motion:not(.motion-paused) .av-sheen:is(:hover, :focus-visible, :focus-within)::before,
+  html.has-motion:not(.motion-paused) .btn:is(:hover, :focus-visible, :focus-within)::after {
+    animation: av-sheen var(--motion-slow) var(--ease-out) 1;
+  }
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  opacity: 0.48;
+  box-shadow: none;
+}
+
+.btn--primary {
+  border-color: var(--accent-solid);
+  background: var(--accent-solid);
+  box-shadow: var(--shadow-card);
+  color: var(--on-accent);
+}
+
+.btn--primary:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--accent-solid) 88%, white);
+  background: color-mix(in srgb, var(--accent-solid) 88%, white);
+}
+
+.btn--ghost {
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.btn--ghost[aria-pressed="true"] {
+  border-color: var(--accent-tint-border);
+  background: var(--accent-tint-bg);
+  color: var(--accent-tint-fg);
+}
+
+.btn--icon {
+  inline-size: var(--touch-target);
+  padding: 0;
+  font-size: 1.125rem;
+}
+
+/* Icon-only topbar controls explain themselves on hover and keyboard focus. */
+.btn--icon.has-tooltip,
+.adult-toggle.has-tooltip {
+  overflow: visible;
+}
+
+.btn--icon.has-tooltip::after,
+.adult-toggle.has-tooltip::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  inset: auto 0 auto auto;
+  inset-block-start: calc(100% + 8px);
+  z-index: 30;
+  display: block;
+  min-block-size: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-popover);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-transform: none;
+  white-space: nowrap;
+  opacity: 0;
+  rotate: none;
+  pointer-events: none;
+  translate: 0 -4px;
+  transition: opacity var(--motion-fast) var(--ease-out), translate var(--motion-fast) var(--ease-out);
+}
+
+.btn--icon.has-tooltip:is(:hover, :focus-visible)::after,
+.adult-toggle.has-tooltip:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* 18+ Mode pill: compact enough for the topbar, explicit when enabled. */
+.adult-toggle {
+  flex: 0 0 auto;
+  padding-inline: var(--space-3);
+}
+
+.adult-toggle__badge {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.adult-toggle[aria-pressed="true"] {
+  border-color: var(--accent-solid);
+  background: var(--accent-solid);
+  color: var(--on-accent);
+}
+
+.adult-toggle[aria-pressed="true"]:hover:not(:disabled) {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+}
+
+/* ---------- form controls ---------- */
+
+.input,
+.select {
+  inline-size: 100%;
+  min-block-size: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: max(1rem, 1em);
+  line-height: 1.3;
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+}
+
+.input:hover,
+.select:hover {
+  border-color: var(--border-strong);
+}
+
+.input:focus,
+.select:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.input::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+.input:user-invalid,
+.select:user-invalid {
+  border-color: var(--status-error);
+}
+
+.select {
+  appearance: none;
+  padding-inline-end: calc(var(--space-6) + var(--space-2));
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%),
+    linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) calc(50% - 1px),
+    calc(100% - 12px) calc(50% - 1px);
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+/* ---------- chips ---------- */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-block-size: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+}
+
+.chip:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}
+
+.chip--active,
+.chip[aria-pressed="true"] {
+  border-color: var(--accent-tint-border);
+  background: var(--accent-tint-bg);
+  box-shadow: none;
+  color: var(--accent-tint-fg);
+  font-weight: 750;
+}
+
+/* ---------- badges ---------- */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 3px var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* Micro-label styling applies to compact inline badges, not prose notes. */
+.badge:is(span, a, button) {
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* The dot supplements the text label; status is never conveyed by color alone. */
+.badge::before {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.badge--ready::before { background: var(--status-ready); }
+.badge--warn::before { background: var(--status-warn); }
+.badge--error::before { background: var(--status-error); }
+
+.badge--ready {
+  border-color: color-mix(in srgb, var(--status-ready) 45%, var(--border-subtle));
+  background: color-mix(in srgb, var(--status-ready) 12%, var(--bg-elevated));
+}
+
+.badge--warn {
+  border-color: color-mix(in srgb, var(--status-warn) 45%, var(--border-subtle));
+  background: color-mix(in srgb, var(--status-warn) 12%, var(--bg-elevated));
+}
+
+.badge--error {
+  border-color: color-mix(in srgb, var(--status-error) 45%, var(--border-subtle));
+  background: color-mix(in srgb, var(--status-error) 12%, var(--bg-elevated));
+}
+
+/* Provider states that reuse existing status colors without inventing new ones. */
+.badge--partial::before,
+.badge--proxy::before { background: var(--status-warn); }
+
+.badge--partial,
+.badge--proxy {
+  border-color: color-mix(in srgb, var(--status-warn) 45%, var(--border-subtle));
+  background: color-mix(in srgb, var(--status-warn) 10%, var(--bg-elevated));
+}
+
+/* ---------- busy and skeleton states ---------- */
+
+.spinner {
+  display: inline-block;
+  inline-size: 20px;
+  block-size: 20px;
+  flex: 0 0 auto;
+  border: 2px solid var(--border-strong);
+  border-block-start-color: var(--accent-primary);
+  border-radius: 50%;
+}
+
+/* .av-shimmer is the opt-in helper; .skeleton keeps its historical class. */
+.skeleton,
+.av-shimmer {
+  display: block;
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
+  background-image: linear-gradient(
+    100deg,
+    transparent 22%,
+    color-mix(in srgb, var(--accent-primary) 10%, transparent) 46%,
+    transparent 70%
+  );
+  background-size: 220% 100%;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-block-size: 200px;
+  padding: var(--space-7) var(--space-5);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(circle at 50% 0%, var(--accent-softer), transparent 70%),
+    var(--bg-surface);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.empty-state__title {
+  color: var(--text-primary);
+  font-size: 1.125rem;
+  font-weight: 750;
+}
+
+.empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+/* ---------- toasts ---------- */
+
+.av-toast-stack {
+  position: fixed;
+  z-index: 100;
+  inset-block-end: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  inset-inline-end: calc(var(--space-5) + env(safe-area-inset-right, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  max-inline-size: min(420px, calc(100% - var(--space-5)));
+  pointer-events: none;
+}
+
+.av-toast-stack > .toast {
+  pointer-events: auto;
+}
+
+.toast {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  inline-size: max-content;
+  max-inline-size: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-inline-start-width: 3px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-popover);
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  transition:
+    opacity var(--motion-fast) var(--ease-out),
+    translate var(--motion-fast) var(--ease-out),
+    scale var(--motion-fast) var(--ease-out);
+}
+
+.toast__dot {
+  inline-size: 9px;
+  block-size: 9px;
+  flex: 0 0 auto;
+  margin-block-start: 6px;
+  border-radius: 50%;
+  background: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-softer);
+}
+
+.toast__message {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.toast__action,
+.toast__close {
+  flex: 0 0 auto;
+  color: var(--text-primary);
+}
+
+.toast__action:hover,
+.toast__close:hover,
+.toast__action:focus-visible,
+.toast__close:focus-visible {
+  color: var(--text-primary);
+}
+
+.toast__action {
+  min-block-size: var(--touch-target);
+  padding: 0 var(--space-3);
+  font-weight: 600;
+}
+
+.toast__close {
+  font-size: 1.25rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.toast__close:hover,
+.toast__close:focus-visible {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+}
+
+.toast--success {
+  border-inline-start-color: var(--status-ready);
+}
+
+.toast--success .toast__dot {
+  background: var(--status-ready);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-ready) 18%, transparent);
+}
+
+.toast--warn {
+  border-inline-start-color: var(--status-warn);
+}
+
+.toast--warn .toast__dot {
+  background: var(--status-warn);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-warn) 18%, transparent);
+}
+
+.toast--error {
+  border-inline-start-color: var(--status-error);
+}
+
+.toast--error .toast__dot {
+  background: var(--status-error);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--status-error) 18%, transparent);
+}
+
+.toast--leaving {
+  opacity: 0;
+  translate: 0 6px;
+  scale: 0.98;
+}
+
+.toast--reduced {
+  animation: none;
+  transition: none;
+}
+
+.toast[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.has-motion:not(.motion-paused) .spinner {
+    animation: av-spin 900ms linear infinite;
+  }
+
+  html.has-motion:not(.motion-paused) :is(.skeleton, .av-shimmer) {
+    animation: av-shimmer 1.4s linear infinite;
+  }
+
+  html.has-motion:not(.motion-paused) .toast:not(.toast--reduced) {
+    animation: av-toast-in var(--motion-fast) var(--ease-out) backwards;
+  }
+}
+
+/* ---------- shared keyframes ----------
+ * Defined once here so every view can reuse them without redefining them.
+ */
+
+@keyframes av-rise {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes av-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes av-pop {
+  from { opacity: 0.7; scale: 0.9; }
+  to { opacity: 1; scale: 1; }
+}
+
+@keyframes av-slide-up {
+  from { opacity: 0; translate: 0 18px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes av-slide-right {
+  from { opacity: 0; translate: -18px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes av-sheen {
+  from { opacity: 0; translate: -60% 0; }
+  35% { opacity: 1; }
+  to { opacity: 0; translate: 60% 0; }
+}
+
+@keyframes av-shimmer {
+  from { background-position: 220% 0; }
+  to { background-position: -220% 0; }
+}
+
+@keyframes av-pulse-ring {
+  from { opacity: 0.55; scale: 0.82; }
+  to { opacity: 0; scale: 1.25; }
+}
+
+@keyframes av-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -8px; }
+}
+
+@keyframes av-view-in {
+  from { opacity: 0; translate: 0 8px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes av-view-out {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 0 -8px; }
+}
+
+@keyframes av-spin {
+  to { rotate: 1turn; }
+}
+
+@keyframes av-toast-in {
+  from { opacity: 0; translate: 0 10px; scale: 0.97; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast--leaving {
+    transition: none;
+  }
+
+  .toast--leaving {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+html.motion-paused .toast--leaving {
+  translate: 0 0;
+  scale: 1;
+}
+
+@media (forced-colors: active) {
+  .toast {
+    border-color: CanvasText;
+    border-inline-start-color: CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+  .toast__dot {
+    background: CanvasText;
+    box-shadow: none;
+  }
+  .toast__action,
+  .toast__close {
+    border: 1px solid ButtonText;
+    color: ButtonText;
+    background: ButtonFace;
+  }
+}
+
+@media (max-width: 720px) {
+  .av-toast-stack {
+    inset-inline: var(--space-3);
+    inset-block-end: calc(var(--bottom-tabs-height) + var(--space-3) + env(safe-area-inset-bottom, 0px));
+    max-inline-size: none;
+    align-items: stretch;
+  }
+
+  .toast {
+    inline-size: auto;
+    max-inline-size: none;
+  }
+}
+
+/* ---------- native confirmation dialog ---------- */
+
+.adult-dialog {
+  inline-size: min(420px, calc(100vw - 2rem));
+  max-inline-size: none;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-popover);
+}
+
+.adult-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+.adult-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--bg-canvas) 74%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.adult-dialog__form {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-6);
+}
+
+.adult-dialog__title {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.adult-dialog__desc,
+.adult-dialog__note {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.adult-dialog__note {
+  font-size: 0.8rem;
+}
+
+.adult-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+
+@media (max-width: 720px) {
+  .adult-toggle__label {
+    display: none;
+  }
+
+  .adult-toggle {
+    inline-size: var(--touch-target);
+    padding: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .badge::before,
+  .toast__dot {
+    forced-color-adjust: none;
+    background: CanvasText;
+    box-shadow: none;
+  }
+
+  .skeleton,
+  .is-skeleton,
+  .img-skeleton,
+  .av-shimmer {
+    background-image: none;
+    background-color: Canvas;
+    border: 1px solid CanvasText;
+  }
+}

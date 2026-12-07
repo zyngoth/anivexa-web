@@ -1,0 +1,193 @@
+/* Anivexa design tokens — "Dark Cinematic Library".
+ * Runtime theme switching is driven by [data-theme] on <html>, set pre-paint
+ * in index.html and kept in sync by settings. Every shell and view file reads
+ * these variables; palette values must not be duplicated in component CSS.
+ */
+
+/* Manrope is a variable geometric/humanist sans: one file per subset serves every weight. */
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("../assets/fonts/manrope-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Manrope";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("../assets/fonts/manrope-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Core palette */
+  --bg-canvas: #0B0D12;
+  --bg-surface: #141720;
+  --bg-elevated: #141720;
+  --border-subtle: rgb(255 255 255 / 7%);
+  --border-strong: rgb(255 255 255 / 14%);
+  --text-primary: #F4F5F9;
+  --text-secondary: #B4BCCA;
+  --accent-primary: #FFBADE;
+  --accent-strong: #F47FB8;
+  --accent-solid: #FF4FA3;
+  --accent-tint-bg: rgb(244 166 200 / 14%);
+  --accent-tint-fg: #F7B8D4;
+  --accent-tint-border: rgb(244 166 200 / 28%);
+  --status-ready: #3ED39A;
+  --status-warn: #F5BE57;
+  --status-error: #FF6B6B;
+  --on-art: #FFFFFF;
+  --progress-track: rgb(255 255 255 / 18%);
+  --poster-hover-border: rgb(255 255 255 / 22%);
+
+  /* Shape and rhythm */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-pill: 999px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 56px;
+
+  /* Elevation: dark surfaces get deeper, tighter shadows */
+  --shadow-card: 0 6px 20px rgb(0 0 0 / 26%);
+  --shadow-lift: 0 18px 40px rgb(0 0 0 / 48%);
+  --shadow-popover: 0 20px 52px rgb(0 0 0 / 55%);
+
+  --font-ui: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* Derived tokens. Kept relative so both themes stay coherent. */
+  --on-accent: #24131C;
+  --accent-contrast: var(--on-accent);
+  --focus-ring: var(--accent-primary);
+
+  --accent-soft: color-mix(in srgb, var(--accent-primary) 16%, var(--bg-surface));
+  --accent-softer: color-mix(in srgb, var(--accent-primary) 9%, var(--bg-surface));
+  --accent-line: color-mix(in srgb, var(--accent-primary) 62%, var(--border-subtle));
+
+  /* Artwork scrims are always dark: overlaid text stays white in either theme. */
+  --scrim: rgb(12 13 19 / 86%);
+  --art-scrim: linear-gradient(to top, rgb(10 11 17 / 94%) 0%, rgb(10 11 17 / 52%) 38%, transparent 76%);
+  --topbar-bg: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+
+  /* Shell metrics shared with view CSS */
+  --topbar-height: 64px;
+  --bottom-tabs-height: 64px;
+  --touch-target: 44px;
+  --content-max: 1440px;
+  --poster-aspect: 2 / 3;
+  --motion-fast: 160ms;
+  --motion-medium: 240ms;
+  --motion-slow: 420ms;
+  --motion-slower: 760ms;
+
+  /* One fast, monotonic curve drives every interaction. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-emphatic: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Same hierarchy, warmer and deeper rose for contrast on light surfaces. */
+  --bg-canvas: #F7F2F6;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #F0EAF0;
+  --border-subtle: #DFD3DD;
+  --text-primary: #24131C;
+  --text-secondary: #5D4B5A;
+  --accent-primary: #AD346C;
+  --accent-strong: #8B2557;
+  --accent-solid: #C2186B;
+  --accent-tint-bg: rgb(194 24 107 / 12%);
+  --accent-tint-fg: #A41D61;
+  --accent-tint-border: rgb(194 24 107 / 24%);
+  --status-ready: #147D57;
+  --status-warn: #8A5A06;
+  --status-error: #C43232;
+  --on-art: #FFFFFF;
+  --progress-track: rgb(36 19 28 / 18%);
+  --poster-hover-border: color-mix(in srgb, var(--text-primary) 30%, transparent);
+
+  --shadow-card: 0 6px 20px rgb(36 19 28 / 10%);
+  --shadow-lift: 0 18px 40px rgb(36 19 28 / 18%);
+  --shadow-popover: 0 20px 52px rgb(36 19 28 / 20%);
+
+  --on-accent: #FFFFFF;
+  --accent-contrast: var(--on-accent);
+  --focus-ring: var(--accent-strong);
+
+  --accent-soft: color-mix(in srgb, var(--accent-primary) 12%, var(--bg-surface));
+  --accent-softer: color-mix(in srgb, var(--accent-primary) 6%, var(--bg-surface));
+  --accent-line: color-mix(in srgb, var(--accent-primary) 52%, var(--border-subtle));
+  --border-strong: color-mix(in srgb, var(--text-secondary) 38%, var(--border-subtle));
+
+  --scrim: rgb(28 16 24 / 84%);
+  --art-scrim: linear-gradient(to top, rgb(10 11 17 / 94%) 0%, rgb(10 11 17 / 52%) 38%, transparent 76%);
+  --topbar-bg: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+}
+
+/* 18+ Mode: "Krazii" crimson/near-black override. It sits above either base
+ * theme via [data-adult-mode] on <html>, so the underlying theme choice is
+ * preserved when 18+ Mode is switched off. */
+:root[data-adult-mode="on"] {
+  color-scheme: dark;
+
+  --bg-canvas: #100308;
+  --bg-surface: #1B0A12;
+  --bg-elevated: #240D18;
+  --border-subtle: rgb(255 120 160 / 12%);
+  --border-strong: rgb(255 120 160 / 26%);
+  --text-primary: #FFF3F7;
+  --text-secondary: #D9B8C6;
+  --accent-primary: #FF5C8A;
+  --accent-strong: #FF2D6F;
+  --accent-solid: #FF174F;
+  --accent-tint-bg: rgb(255 23 79 / 18%);
+  --accent-tint-fg: #FF96B3;
+  --accent-tint-border: rgb(255 23 79 / 38%);
+  --status-ready: #4BE0A0;
+  --status-warn: #FFC857;
+  --status-error: #FF5470;
+  --on-art: #FFFFFF;
+  --progress-track: rgb(255 255 255 / 20%);
+  --poster-hover-border: rgb(255 120 160 / 42%);
+
+  --shadow-card: 0 6px 20px rgb(0 0 0 / 34%);
+  --shadow-lift: 0 18px 40px rgb(0 0 0 / 58%);
+  --shadow-popover: 0 20px 52px rgb(0 0 0 / 68%);
+
+  --on-accent: #FFFFFF;
+  --accent-contrast: var(--on-accent);
+  --focus-ring: var(--accent-primary);
+
+  --scrim: rgb(16 3 8 / 90%);
+  --art-scrim: linear-gradient(to top, rgb(12 2 7 / 96%) 0%, rgb(12 2 7 / 58%) 38%, transparent 76%);
+  --topbar-bg: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --border-subtle: var(--text-secondary);
+    --border-strong: var(--text-primary);
+    --accent-line: var(--accent-primary);
+    --shadow-card: none;
+    --shadow-lift: none;
+  }
+}

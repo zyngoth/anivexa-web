@@ -1,0 +1,294 @@
+/* Genre Roulette 2.0 — topbar trigger and filtered surprise picker.
+ * Colors, spacing, radii, type and motion all come from tokens.css. */
+
+.roulette-trigger {
+  flex: 0 0 auto;
+}
+
+.roulette-trigger svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+.roulette-trigger[aria-expanded='true'] {
+  border-color: var(--accent-tint-border);
+  background: var(--accent-tint-bg);
+  color: var(--accent-tint-fg);
+}
+
+/* ---------- panel shell ---------- */
+
+.roulette-popover {
+  position: fixed;
+  inset: auto;
+  z-index: 70;
+  inline-size: min(360px, calc(100vw - 2 * var(--space-3)));
+  max-inline-size: none;
+  max-block-size: min(76dvh, 540px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-popover);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  white-space: normal;
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+
+/* Anchor positioning uses the implicit anchor supplied by popovertarget. */
+@supports (position-area: block-end) {
+  .roulette-popover {
+    position-anchor: auto;
+    position-area: block-end inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    margin-block-start: var(--space-2);
+  }
+}
+
+/* Fixed fallback: always below the sticky topbar, never stranded at (0, 0). */
+@supports not (position-area: block-end) {
+  .roulette-popover {
+    inset-block-start: calc(var(--topbar-height) + env(safe-area-inset-top, 0px) + var(--space-2));
+    inset-inline-end: calc(var(--space-3) + env(safe-area-inset-right, 0px));
+  }
+}
+
+/* :where() is forgiving: the class alternative keeps this working with a
+ * popover polyfill that adds a literal `:popover-open` class. */
+.roulette-popover:where(:popover-open, .\:popover-open) {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.roulette-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+
+.roulette-title {
+  margin-block-start: var(--space-1);
+  font-size: 1.125rem;
+}
+
+.roulette-close {
+  flex: 0 0 auto;
+  font-size: 1.25rem;
+}
+
+/* ---------- filters ---------- */
+
+.roulette-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: var(--space-3);
+}
+
+.roulette-field {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.roulette-label {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.roulette-select {
+  min-inline-size: 0;
+  font-size: 1rem;
+}
+
+.roulette-spin {
+  grid-column: 2;
+  min-inline-size: 0;
+}
+
+.roulette-status {
+  margin-block-start: var(--space-3);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.roulette-result {
+  margin-block-start: var(--space-3);
+}
+
+.roulette-hint {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+/* ---------- empty state ---------- */
+
+.roulette-notice {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  text-align: center;
+}
+
+.roulette-notice__title {
+  margin: 0;
+  font-weight: 750;
+}
+
+.roulette-notice__text {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+/* ---------- reveal card ---------- */
+
+.roulette-reveal {
+  padding: var(--space-3);
+  border: 1px solid var(--accent-tint-border);
+  border-radius: var(--radius-md);
+  background: var(--accent-softer);
+}
+
+.roulette-reveal__inner {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.roulette-reveal__top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.roulette-reveal__cover {
+  inline-size: 76px;
+  aspect-ratio: var(--poster-aspect);
+  flex: 0 0 auto;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  object-fit: cover;
+}
+
+.roulette-reveal__cover--empty {
+  display: grid;
+  place-items: center;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+}
+
+.roulette-reveal__body {
+  min-inline-size: 0;
+}
+
+.roulette-reveal__title {
+  margin-block-start: var(--space-1);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.roulette-reveal__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-block-start: var(--space-1);
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.roulette-reveal__meta .mono {
+  font-size: 0.78rem;
+}
+
+.roulette-reveal__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.roulette-reveal__actions .btn {
+  min-block-size: var(--touch-target);
+  padding-inline: var(--space-3);
+}
+
+/* ---------- motion ---------- */
+
+@keyframes roulette-panel-in {
+  from { opacity: 0; translate: 0 -6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@keyframes roulette-reveal-in {
+  from { opacity: 0; translate: 0 6px; scale: 0.98; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+
+@keyframes roulette-reveal-pulse {
+  from { box-shadow: 0 0 0 0 var(--accent-tint-border); }
+  to { box-shadow: 0 0 0 var(--space-2) transparent; }
+}
+
+@keyframes roulette-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.has-motion:not(.motion-paused) .roulette-popover:where(:popover-open, .\:popover-open) {
+    animation: roulette-panel-in var(--motion-fast) var(--ease-out) both;
+  }
+
+  html.has-motion:not(.motion-paused) .roulette-reveal__inner {
+    animation: roulette-reveal-in var(--motion-fast) var(--ease-out) both;
+  }
+
+  html.has-motion:not(.motion-paused) .roulette-reveal.roulette-reveal-pulse {
+    animation: roulette-reveal-pulse var(--motion-fast) var(--ease-out) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.roulette-popover, .roulette-reveal, .roulette-reveal__inner) {
+    animation: roulette-fade-in var(--motion-fast) var(--ease-out) both;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+html.motion-paused :where(.roulette-popover, .roulette-reveal, .roulette-reveal__inner) {
+  animation: none !important;
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+
+/* ---------- narrow layout ---------- */
+
+@media (max-width: 420px) {
+  .roulette-form__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .roulette-spin {
+    grid-column: auto;
+  }
+
+  .roulette-reveal__cover {
+    inline-size: 68px;
+  }
+}

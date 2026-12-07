@@ -1,0 +1,643 @@
+/* App shell and page structure: sticky top bar, header search, mobile tabs,
+ * section headers, poster grids and cards. View-specific rules stay in views/. */
+
+/* Registered so the scroll-driven topbar condensation interpolates smoothly. */
+@property --av-compact {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* ---------- top bar ---------- */
+
+.topbar {
+  --av-compact: 0;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-block-size: var(--topbar-height);
+  padding: 0 clamp(var(--space-4), 3vw, var(--space-6));
+  border-block-end: 1px solid var(--border-subtle);
+  background: var(--topbar-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    0 6px 24px color-mix(in srgb, var(--accent-primary) calc(var(--av-compact) * 16%), transparent),
+    0 6px 24px rgb(0 0 0 / 12%);
+}
+
+/* Accent hairline that tightens and brightens as the page scrolls. */
+.topbar::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -1px;
+  block-size: 2px;
+  background: var(--accent-primary);
+  opacity: calc(var(--av-compact) * 0.55);
+  scale: calc(1 - var(--av-compact) * 0.12) 1;
+  pointer-events: none;
+}
+
+@keyframes av-topbar-condense {
+  from { --av-compact: 0; }
+  to { --av-compact: 1; }
+}
+
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html.has-motion:not(.motion-paused) .topbar {
+      animation-name: av-topbar-condense;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 160px;
+    }
+  }
+}
+
+.topbar__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 0 0 auto;
+  min-block-size: var(--touch-target);
+  color: var(--text-primary);
+  font-size: 1.125rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.topbar__brand-mark {
+  display: grid;
+  inline-size: 30px;
+  block-size: 30px;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--accent-primary);
+  box-shadow: 0 0 0 4px var(--accent-softer);
+  color: var(--on-accent);
+  font-size: 1rem;
+  line-height: 1;
+  scale: calc(1 - var(--av-compact) * 0.1);
+}
+
+.topbar__nav {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+
+.topbar__nav::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-link {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+  isolation: isolate;
+  min-block-size: var(--touch-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  /* Lift muted labels toward the primary token so secondary nav text keeps
+   * AA contrast over the translucent topbar without losing the hierarchy. */
+  color: color-mix(in srgb, var(--text-secondary) 76%, var(--text-primary));
+  font-size: 0.9rem;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out), border-color var(--motion-fast) var(--ease-out);
+}
+
+/* Shell links size to their own text: a shrinkable container never truncates
+ * "Sign in" down to "Sign". */
+.topbar__nav .nav-link,
+.topbar__actions > .nav-link {
+  flex: 0 0 auto;
+  min-inline-size: max-content;
+}
+
+.nav-link__icon {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+.topbar__brand-mark svg,
+.nav-link__icon svg,
+.btn--icon svg {
+  display: block;
+  inline-size: 1em;
+  block-size: 1em;
+}
+
+.nav-link__label {
+  line-height: 1;
+}
+
+.nav-link:hover {
+  background: var(--accent-softer);
+  color: var(--text-primary);
+}
+
+/* One indicator slides between Discover / Library / Calendar. nav.js measures
+ * the active link and sets inline-block-size + translate. */
+.nav-indicator {
+  position: absolute;
+  z-index: 0;
+  inset-block: var(--space-1);
+  inset-inline-start: 0;
+  inline-size: 0;
+  border: 1px solid var(--accent-tint-border);
+  border-radius: var(--radius-pill);
+  background: var(--accent-tint-bg);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(0);
+  transition:
+    transform 220ms var(--ease-out),
+    inline-size 220ms var(--ease-out),
+    opacity var(--motion-fast) var(--ease-out);
+}
+
+.nav-indicator.is-visible {
+  opacity: 1;
+}
+
+/* Both classes are set by nav.js; either one is enough for an active state. */
+.nav-link.is-active,
+.nav-link.nav-link--active,
+.topbar__nav :is(a[aria-current="page"], .nav-link.is-active, .nav-link.nav-link--active) {
+  background: transparent;
+  box-shadow: none;
+  color: var(--accent-tint-fg);
+  font-weight: 750;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.has-motion:not(.motion-paused) .bottom-tabs > :is([aria-current="page"], .is-active) {
+    animation: av-pop var(--motion-medium) var(--ease-emphatic) backwards;
+  }
+}
+
+/* Shared by the global pause/play control added to the topbar actions. */
+#motion-toggle {
+  flex: 0 0 auto;
+}
+
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  white-space: nowrap;
+}
+
+/* The search is the only action allowed to give space back; buttons and the
+ * auth link stay at their natural width at every breakpoint. */
+.topbar__actions > :is(.btn, .nav-link) {
+  flex: 0 0 auto;
+}
+
+.topbar__actions > .btn--icon {
+  background: var(--bg-surface);
+  border-color: var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.topbar__actions > .btn--icon:hover:not(:disabled) {
+  border-color: var(--accent-tint-border);
+  background: var(--accent-tint-bg);
+  color: var(--accent-tint-fg);
+}
+
+/* Keyboard focus for shell navigation and actions. base.css supplies the
+ * global ring; pinning it here keeps the pill radius and offset consistent
+ * across the glass bar in both themes. */
+.topbar__nav .nav-link:focus-visible,
+.topbar__actions > :is(.nav-link, .btn):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-pill);
+}
+
+/* ---------- header search ---------- */
+
+.nav-search {
+  display: block;
+  flex: 0 1 clamp(200px, 24vw, 340px);
+  min-inline-size: 0;
+}
+
+.nav-search__form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 48px;
+  padding: var(--space-1) 3px var(--space-1) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+}
+
+.nav-search__form:hover {
+  border-color: var(--border-strong);
+}
+
+.nav-search__form:focus-within {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.nav-search .nav-search__input {
+  flex: 1 1 auto;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+
+.nav-search__input::placeholder {
+  color: var(--text-secondary);
+}
+
+.nav-search__kbd {
+  flex: 0 0 auto;
+  padding: 3px 7px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.nav-search__form .btn--icon {
+  flex: 0 0 auto;
+  border-color: var(--accent-tint-border);
+  background: var(--accent-tint-bg);
+  color: var(--accent-tint-fg);
+}
+
+.nav-search__form .btn--icon:hover:not(:disabled) {
+  border-color: var(--accent-tint-border);
+  background: color-mix(in srgb, var(--accent-tint-bg) 72%, white);
+  color: var(--accent-tint-fg);
+}
+
+/* ---------- mobile tabs ---------- */
+
+.bottom-tabs {
+  display: none;
+}
+
+/* ---------- page and sections ---------- */
+
+.page {
+  inline-size: 100%;
+  max-inline-size: var(--content-max);
+  margin-inline: auto;
+  padding: clamp(var(--space-5), 3vw, var(--space-7))
+    clamp(var(--space-4), 3vw, var(--space-6))
+    var(--space-8);
+}
+
+/* The canvas breathes edge-to-edge; no guide rails around the page wrapper. */
+.page,
+.page::before,
+.page::after {
+  border-inline: 0;
+  box-shadow: none;
+}
+
+.section {
+  min-inline-size: 0;
+}
+
+.section + .section {
+  margin-block-start: clamp(var(--space-6), 4vw, var(--space-8));
+}
+
+.section__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin-block-end: var(--space-4);
+  padding-block-end: var(--space-2);
+  border-block-end: 1px solid color-mix(in srgb, var(--border-subtle) 72%, transparent);
+}
+
+.section__head > .section__title::before {
+  content: "";
+  display: block;
+  inline-size: 28px;
+  block-size: 3px;
+  margin-block-end: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--accent-primary);
+}
+
+.section__title {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: clamp(1.3rem, 1.05rem + 0.9vw, 1.75rem);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+
+.section__meta {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.section__body {
+  min-inline-size: 0;
+}
+
+/* ---------- poster grid ---------- */
+
+.grid-posters {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(140px, 13vw, 190px), 1fr));
+  gap: clamp(var(--space-3), 1.6vw, var(--space-5));
+  row-gap: clamp(var(--space-4), 2vw, var(--space-5));
+  align-items: start;
+}
+
+.media-card {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.media-card__poster {
+  position: relative;
+  inline-size: 100%;
+  aspect-ratio: var(--poster-aspect);
+  overflow: clip;
+  isolation: isolate;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: linear-gradient(155deg, var(--bg-elevated), var(--bg-canvas));
+  box-shadow: var(--shadow-card);
+  transition: border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
+}
+
+.media-card__poster img {
+  inline-size: 100%;
+  block-size: 100%;
+  aspect-ratio: var(--poster-aspect);
+  object-fit: cover;
+}
+
+/* Scrim keeps overlaid labels legible on bright cover art. */
+.media-card__poster::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--art-scrim);
+  pointer-events: none;
+}
+
+/* Overlay labels (score, note, no-art) sit above the scrim; artwork does not. */
+.media-card__poster > :not(img) {
+  position: relative;
+  z-index: 2;
+}
+
+.media-card__score {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-block-size: 28px;
+  padding: 0 var(--space-2);
+  border: 1px solid color-mix(in srgb, var(--text-primary) 22%, transparent);
+  border-radius: var(--radius-pill);
+  background: var(--scrim);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 24%);
+  color: var(--text-primary);
+  font-size: 0.75rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.media-card__body {
+  display: grid;
+  gap: 5px;
+  padding-block-start: var(--space-2);
+}
+
+.media-card__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: clip;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--text-primary);
+  transition: color var(--motion-fast) var(--ease-out);
+}
+
+.media-card__meta {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: clip;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 550;
+  letter-spacing: 0.01em;
+}
+
+.media-card:focus-visible .media-card__poster {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.media-card:hover .media-card__title {
+  color: var(--accent-primary);
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .media-card__poster img {
+    transition: transform var(--motion-medium) var(--ease-out);
+  }
+
+  .media-card:hover .media-card__poster {
+    border-color: var(--accent-line);
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-4px);
+  }
+
+  .media-card:hover .media-card__poster img {
+    transform: scale(1.055);
+  }
+}
+
+/* ---------- responsive shell ---------- */
+
+@media (max-width: 980px) {
+  .nav-search {
+    flex-basis: clamp(160px, 22vw, 260px);
+  }
+}
+
+@media (max-width: 720px) {
+  html {
+    scroll-padding-bottom: calc(var(--bottom-tabs-height) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .topbar {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+
+  .topbar__brand {
+    font-size: 1rem;
+  }
+
+  .topbar__nav,
+  .topbar__actions > .nav-link {
+    display: none;
+  }
+
+  .nav-search {
+    flex: 1 1 auto;
+    max-inline-size: none;
+  }
+
+  .nav-search__kbd {
+    display: none;
+  }
+
+  .bottom-tabs {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 60;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    align-items: stretch;
+    min-block-size: calc(var(--bottom-tabs-height) + env(safe-area-inset-bottom, 0px));
+    padding: var(--space-1) var(--space-2) calc(var(--space-1) + env(safe-area-inset-bottom, 0px));
+    border-block-start: 1px solid var(--border-subtle);
+    background: var(--topbar-bg);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  .bottom-tabs > a,
+  .bottom-tabs > button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-block-size: var(--touch-target);
+    padding: var(--space-1);
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+    text-align: center;
+    text-decoration: none;
+    transition: background-color var(--motion-fast) var(--ease-out), color var(--motion-fast) var(--ease-out);
+  }
+
+  .bottom-tabs > :is(a, button):is([aria-current="page"], .is-active) {
+    background: var(--accent-tint-bg);
+    box-shadow: inset 0 -2px 0 var(--accent-tint-border);
+    color: var(--accent-tint-fg);
+    font-weight: 750;
+  }
+
+  .bottom-tabs .nav-link__icon {
+    font-size: 1.15rem;
+  }
+
+  .page {
+    padding-inline: var(--space-4);
+    padding-block-end: calc(var(--bottom-tabs-height) + var(--space-7) + env(safe-area-inset-bottom, 0px));
+  }
+
+  .grid-posters {
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: var(--space-3);
+  }
+}
+
+@media (forced-colors: active) {
+  .topbar,
+  .bottom-tabs {
+    backdrop-filter: none;
+  }
+
+  .topbar__nav {
+    border-color: CanvasText;
+  }
+
+  /* Keep the current route legible when system colors replace the tint. */
+  .topbar__nav .nav-link[aria-current="page"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .topbar__nav .nav-link:focus-visible,
+  .topbar__actions > :is(.nav-link, .btn):focus-visible {
+    outline-color: Highlight;
+  }
+
+  .media-card__poster {
+    border-color: CanvasText;
+  }
+}

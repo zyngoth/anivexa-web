@@ -1,0 +1,355 @@
+/* Base reset and document typography. Shared component styling lives in
+ * layout.css, components.css and utilities.css; view-specific styling belongs
+ * to the files in styles/views/. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: calc(var(--topbar-height) + env(safe-area-inset-top, 0px));
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100dvh;
+  background-color: var(--bg-canvas);
+  background-image: none;
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  position: relative;
+  min-block-size: 100dvh;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-weight: 720;
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.25rem); }
+h2 { font-size: clamp(1.3rem, 1.05rem + 0.9vw, 1.75rem); }
+h3 { font-size: 1.125rem; }
+h4, h5, h6 { font-size: 1rem; }
+
+p, li {
+  text-wrap: pretty;
+}
+
+p {
+  margin: 0;
+}
+
+ul, ol {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+}
+
+a {
+  color: var(--accent-primary);
+  text-decoration-color: var(--accent-line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:not([class]):hover {
+  color: var(--accent-strong);
+}
+
+img, video, canvas, svg {
+  display: block;
+  max-inline-size: 100%;
+}
+
+img, video {
+  block-size: auto;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+textarea {
+  resize: vertical;
+}
+
+:where(button, input:not([type="checkbox"], [type="radio"]), select, textarea, summary) {
+  min-block-size: var(--touch-target);
+  font-size: max(1rem, 1em);
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+  outline-style: solid;
+}
+
+/* Route targets are focused programmatically for screen readers. That must not
+ * paint a focus ring; keyboard focus still uses :focus-visible above. */
+:where(h1, h2, [data-route-focus])[tabindex="-1"]:focus {
+  outline: none;
+}
+
+::selection {
+  background: var(--accent-primary);
+  color: var(--on-accent);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.noscript {
+  max-inline-size: 42rem;
+  margin: var(--space-6) auto;
+  padding: var(--space-5);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.noscript p {
+  margin-block-start: var(--space-3);
+  color: var(--text-secondary);
+}
+
+/* ---------- shared motion primitives ----------
+ * Content is always visible in its resting state. Only html.has-motion may
+ * temporarily move or hide it, and only while reduced motion is not requested.
+ */
+
+[data-reveal],
+.av-scroll-reveal,
+.av-view-enter,
+.av-view-out,
+.av-pop {
+  opacity: 1;
+}
+
+/* Reusable skeleton/loading utility (opt-in). Uses shared tokens/keyframes from components.css. */
+.skeleton,
+.is-skeleton {
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-elevated);
+  background-image: linear-gradient(
+    100deg,
+    transparent 22%,
+    color-mix(in srgb, var(--accent-primary) 10%, transparent) 46%,
+    transparent 70%
+  );
+  background-size: 220% 100%;
+}
+
+.img-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-elevated);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .is-skeleton {
+    animation: none !important;
+    background-image: none;
+  }
+}
+
+/* Views set --i per child for a numeric stagger and/or --reveal-delay for a
+ * time-based offset. Both are optional and default to zero. */
+.av-stagger > * {
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+.av-press {
+  transition:
+    scale var(--motion-fast) var(--ease-out),
+    translate var(--motion-fast) var(--ease-out);
+}
+
+/* Native route transitions: the page fades up 8px while a clicked poster
+ * morphs into the title detail poster. Falls back to instant on old engines. */
+@keyframes av-vt-old {
+  to { opacity: 0; }
+}
+
+@keyframes av-vt-new {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes av-vt-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+::view-transition-old(root) {
+  animation: av-vt-old 180ms var(--ease-out) both;
+}
+
+::view-transition-new(root) {
+  animation: av-vt-new 220ms var(--ease-out) both;
+}
+
+::view-transition-group(poster-morph),
+::view-transition-old(poster-morph),
+::view-transition-new(poster-morph) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-out);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.has-motion:not(.motion-paused) [data-reveal]:not(.is-revealed) {
+    opacity: 0;
+    translate: 0 8px;
+  }
+
+  html.has-motion:not(.motion-paused) [data-reveal].is-revealed {
+    animation: av-rise var(--motion-slow) var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 55ms + var(--reveal-delay, 0ms));
+  }
+
+  html.has-motion:not(.motion-paused) .av-pop {
+    animation: av-pop var(--motion-medium) var(--ease-emphatic) backwards;
+  }
+
+  html.has-motion:not(.motion-paused) .av-view-enter {
+    animation: av-view-in var(--motion-medium) var(--ease-out) backwards;
+  }
+
+  html.has-motion:not(.motion-paused) .av-view-out {
+    animation: av-view-out var(--motion-fast) var(--ease-in-out) both;
+  }
+
+  /* Every control gets the same tactile press response, even if it does not
+   * explicitly opt in with .av-press. */
+  html.has-motion:not(.motion-paused) :where(a, button, [role="button"], summary):not(:disabled, [aria-disabled="true"]):active,
+  html.has-motion:not(.motion-paused) .av-press:active {
+    scale: 0.97;
+  }
+
+  /* A restrained hover lift; color/border changes already exist on the
+   * components themselves. */
+  @media (hover: hover) {
+    html.has-motion:not(.motion-paused) :where(.btn, .chip, .nav-link, .bottom-tabs > :is(a, button)):not(:disabled, [aria-disabled="true"]):hover {
+      translate: 0 -2px;
+    }
+  }
+
+  html.has-motion:not(.motion-paused) :where(a, button, [role="button"], summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline-offset: 4px;
+  }
+
+  /* Decorative scroll-driven reveal. No JS fallback is needed: without
+   * support, or when motion is off, these elements sit in their final state. */
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    html.has-motion:not(.motion-paused) .av-scroll-reveal {
+      animation-name: av-rise;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 30%;
+    }
+  }
+}
+
+/* The global motion toggle stops every animation at its resting state rather
+ * than freezing it mid-frame, so nothing is left hidden. */
+html.motion-paused *,
+html.motion-paused *::before,
+html.motion-paused *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+html.motion-paused::view-transition-old(root),
+html.motion-paused::view-transition-new(root),
+html.motion-paused::view-transition-old(poster-morph),
+html.motion-paused::view-transition-new(poster-morph) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-property: opacity, color, background-color, border-color !important;
+    transition-duration: 120ms !important;
+  }
+
+  .av-view-enter {
+    animation-name: av-vt-fade !important;
+    animation-duration: 120ms !important;
+    animation-timing-function: linear !important;
+    animation-fill-mode: both !important;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root),
+  ::view-transition-old(poster-morph),
+  ::view-transition-new(poster-morph) {
+    animation-name: av-vt-fade !important;
+    animation-duration: 120ms !important;
+    animation-timing-function: linear !important;
+  }
+
+  .toast:not(.toast--reduced):not(.toast--leaving) {
+    animation-name: av-vt-fade !important;
+    animation-duration: 120ms !important;
+    animation-timing-function: linear !important;
+  }
+
+  /* Keep the exit state calm: the toast JS removes the node on its timer. */
+  .toast--leaving {
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  :where(button, input, select, textarea, summary) {
+    border: 1px solid ButtonText;
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+    outline-style: solid;
+  }
+
+  .skeleton,
+  .is-skeleton,
+  .img-skeleton,
+  .av-shimmer {
+    background-image: none;
+    background-color: Canvas;
+    border: 1px solid CanvasText;
+  }
+}

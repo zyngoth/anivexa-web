@@ -1,0 +1,375 @@
+/* Account and authentication surfaces. Every color, radius, space, type and
+ * motion value comes from tokens.css; no component-local palette is defined. */
+
+/* Hidden admin-only controls must stay out of layout even when a button class
+ * supplies its own display value. */
+.btn[hidden] {
+  display: none !important;
+}
+
+.account-view {
+  inline-size: 100%;
+  max-inline-size: 760px;
+  min-inline-size: 0;
+  margin-inline: auto;
+}
+
+.account-layout {
+  display: grid;
+  gap: var(--space-4);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.account-card {
+  min-inline-size: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+}
+
+.account-card__head {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-end: var(--space-5);
+}
+
+.account-card__title {
+  font-size: 1.25rem;
+}
+
+.account-card__sub {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* Keyboard focus only. Programmatic focus (e.g. route targets) stays unringed. */
+.account-view :focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ---------- loading ---------- */
+
+.account-skeleton {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.account-skeleton__line {
+  display: block;
+  inline-size: 100%;
+  block-size: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+
+.account-skeleton__line--title {
+  inline-size: 55%;
+  block-size: 20px;
+}
+
+.account-skeleton__line--short {
+  inline-size: 40%;
+}
+
+/* ---------- email verification ---------- */
+
+.auth-otp {
+  max-inline-size: 32rem;
+  margin-inline: auto;
+}
+
+.auth-otp__hint {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--text-secondary);
+}
+
+.auth-otp__code {
+  min-block-size: 48px;
+  font-size: 1.125rem;
+  font-family: var(--font-mono);
+  letter-spacing: 0.24em;
+  text-align: center;
+}
+
+.auth-otp__notice {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--accent-softer);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.auth-otp__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-block-start: var(--space-1);
+}
+
+.auth-otp__actions .btn {
+  min-inline-size: 0;
+}
+
+.auth-otp__actions .btn--primary {
+  grid-column: 1 / -1;
+}
+
+/* ---------- narrow screens ---------- */
+
+@media (max-width: 30rem) {
+  .auth-otp__actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .auth-otp__actions .btn--primary {
+    grid-column: auto;
+  }
+}
+
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  html.has-motion:not(.motion-paused) .auth-otp {
+    animation: account-card-enter var(--motion-fast) var(--ease-out) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-paused) .auth-otp {
+    animation: account-card-fade var(--motion-fast) var(--ease-out) both;
+  }
+}
+
+/* ---------- auth card ---------- */
+
+.auth-tabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-elevated);
+}
+
+.auth-tab {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  min-block-size: var(--touch-target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.auth-tab[aria-pressed="true"] {
+  border-color: var(--accent-tint-border);
+  background: var(--accent-tint-bg);
+  color: var(--accent-tint-fg);
+}
+
+.auth-tab:disabled {
+  opacity: 0.6;
+}
+
+.auth-form {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-start: var(--space-5);
+}
+
+.auth-field {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.auth-field__label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.auth-field__input {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.auth-error {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--status-error);
+  font-family: var(--font-ui);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.auth-submit {
+  inline-size: 100%;
+}
+
+/* ---------- signed-in profile ---------- */
+
+.account-details,
+.admin-stats {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.account-detail,
+.admin-stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  min-inline-size: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+}
+
+.account-detail__label,
+.admin-stat dt {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.account-detail__value,
+.admin-stat dd {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.95rem;
+  text-align: end;
+}
+
+/* Mono is reserved for the role value, ids and dates; labels stay sans. */
+.admin-stat dd.mono,
+.account-detail__value .mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.role-pill {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--space-6);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--accent-tint-border);
+  border-radius: var(--radius-pill);
+  background: var(--accent-tint-bg);
+  color: var(--accent-tint-fg);
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+}
+
+.role-pill--member {
+  border-color: var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+}
+
+.account-note {
+  margin-block-start: var(--space-4);
+  font-size: 0.875rem;
+}
+
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-5);
+}
+
+.admin-card {
+  border-color: var(--border-strong);
+}
+
+/* ---------- motion: opacity and translate only ---------- */
+
+@keyframes account-card-enter {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes account-card-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html.has-motion:not(.motion-paused) .account-card {
+    animation: account-card-enter var(--motion-fast) var(--ease-out) both;
+  }
+}
+
+/* Reduced motion keeps only the opacity change; the global pause rule in
+ * base.css removes even that when motion is explicitly paused. */
+@media (prefers-reduced-motion: reduce) {
+  html:not(.motion-paused) .account-card {
+    animation: account-card-fade var(--motion-fast) var(--ease-out) both;
+  }
+}
+
+
+
+/* ---------- narrow screens ---------- */
+
+@media (max-width: 30rem) {
+  .account-card {
+    padding: var(--space-4);
+  }
+
+  .auth-tabs {
+    flex-direction: column;
+    border-radius: var(--radius-md);
+  }
+
+  .auth-tab {
+    inline-size: 100%;
+  }
+
+  .account-detail,
+  .admin-stat {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .account-detail__value,
+  .admin-stat dd {
+    text-align: start;
+  }
+}

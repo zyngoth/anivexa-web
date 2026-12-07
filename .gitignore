@@ -1,0 +1,16 @@
+node_modules/
+data/
+.env
+.env.*
+*.log
+npm-debug.log*
+.DS_Store
+
+# prowl-agent: derived state
+.prowl/index.db*
+.prowl/cache/
+.prowl/logs/
+.prowl/editor/
+.prowl/setup-applies.json
+.prowl-setup.lock
+# /prowl-agent: derived state
